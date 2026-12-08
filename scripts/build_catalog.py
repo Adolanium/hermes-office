@@ -38,6 +38,7 @@ def build(check=False):
         "name": name, "version": config["version"],
         "description": config["description"], "author": "Adolanium",
         "manifest_version": 1, "kind": "standalone",
+        **({"requires_hermes": config["requires_hermes"]} if config.get("requires_hermes") else {}),
         "provides_tools": [], "provides_hooks": [],
         "provides_middleware": [], "requires_env": [],
     }

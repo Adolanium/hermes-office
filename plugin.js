@@ -6,7 +6,12 @@
  * Bot Chat session Bot Mode already uses. Hover, pet, and drag the face.
  */
 
-import {
+// Namespace import, so an SDK export this Desktop lacks reads as undefined instead of failing the load.
+import * as sdk from '@hermes/plugin-sdk'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { jsx, jsxs } from 'react/jsx-runtime'
+
+const {
   atom,
   cn,
   haptic,
@@ -18,12 +23,67 @@ import {
   STATUSBAR_AREAS,
   Tip,
   useQuery,
-  useValue
-} from '@hermes/plugin-sdk'
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { jsx, jsxs } from 'react/jsx-runtime'
+  useValue,
+  usePluginI18n
+} = sdk
 
 const ID = 'hermes-office'
+
+// Text that names Hermes's own concepts. Classic says bot and Bot Mode; the redesigned shell says
+// agent and Agents, so these go through ctx.i18n with a redesign layer. Office's own jokes stay inline.
+const EN = {
+  bots: {
+    loadFailed: 'Could not load bots. ',
+    none: 'No bots yet. Create one in Bot Mode, then come back.',
+    pick: 'Pick a bot',
+    some: 'a bot',
+    hop: 'Tap to send an idle bot down the hopscotch',
+    thinking: 'A bot is thinking on the office floor',
+    scenes: 'Short office scenes. Busy bots keep working.'
+  },
+  chat: {
+    openFailed: name => `Could not open ${name}'s Bot Chat`,
+    openMissing: 'Could not open that bot chat',
+    openUnsupported: 'This Hermes Desktop cannot open stored Bot Chats',
+    registryFailed: (name, detail) => `Could not check ${name}'s Bot Chat registry: ${detail}`
+  }
+}
+const REDESIGN = {
+  en: {
+    bots: {
+      loadFailed: 'Could not load agents. ',
+      none: 'No agents yet. Create one in Agents, then come back.',
+      pick: 'Pick an agent',
+      some: 'an agent',
+      hop: 'Tap to send an idle agent down the hopscotch',
+      thinking: 'An agent is thinking on the office floor',
+      scenes: 'Short office scenes. Busy agents keep working.'
+    },
+    chat: {
+      openFailed: name => `Could not open ${name}'s agent chat`,
+      openMissing: 'Could not open that agent chat',
+      openUnsupported: 'This Hermes Desktop cannot open stored agent chats',
+      registryFailed: (name, detail) => `Could not check ${name}'s agent chat: ${detail}`
+    }
+  }
+}
+let i18n = null
+
+function english(key, args) {
+  const value = String(key).split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), EN)
+  if (typeof value === 'function') return value(...args)
+  return typeof value === 'string' ? value : key
+}
+
+function tr(key, ...args) {
+  return i18n ? i18n.t(key, ...args) : english(key, args)
+}
+
+// Re-renders on a shell or locale switch where the Desktop supports it.
+function useTr() {
+  const t = typeof usePluginI18n === 'function' ? usePluginI18n(ID) : null
+  return t && i18n ? t : tr
+}
 const ROSTER_KEY = [ID, 'roster']
 const META_NS = 'hermes-bots'
 const DRAG_PX = 8
@@ -1423,7 +1483,7 @@ async function ensureBotChat(bot) {
       })
     } catch (error) {
       // Never interpret an unavailable registry as an absent Bot Chat.
-      throw new Error(`Could not check ${name}'s Bot Chat registry: ${String(error?.message || error)}`)
+      throw new Error(tr('chat.registryFailed', name, String(error?.message || error)))
     }
 
     const rows = Array.isArray(listed?.sessions) ? listed.sessions : []
@@ -1583,14 +1643,14 @@ async function openBot(bot) {
     return await withBotLease(bot, async route => {
       const chat = await ensureBotChat(bot)
       const id = chat?.stored
-      if (!id || typeof host.openSession !== 'function') throw new Error('This Hermes Desktop cannot open stored Bot Chats')
+      if (!id || typeof host.openSession !== 'function') throw new Error(tr('chat.openUnsupported'))
       if (openId !== openSequence) return false
       await host.openSession(id, { profile: bot.name, ...(route ? { route } : {}) })
       if (openId === openSequence) readNote(bot.name)
       return true
     })
   } catch (error) {
-    try { host.notifyError(error, `Could not open ${botLook(bot).title}'s Bot Chat`) } catch { /* older shell */ }
+    try { host.notifyError(error, tr('chat.openFailed', botLook(bot).title)) } catch { /* older shell */ }
     return false
   }
 }
@@ -1600,7 +1660,7 @@ async function sendTask(bot, text) {
   if (!task || !jobAllowsSubmission(currentJob(bot.name))) return false
   return withBotLease(bot, async route => {
     const chat = await ensureBotChat(bot)
-    if (!chat?.runtime) throw new Error('Could not open that bot chat')
+    if (!chat?.runtime) throw new Error(tr('chat.openMissing'))
     const row = markJob(bot, chat, task, route)
     try {
       await requestForBot(bot, 'prompt.submit', { session_id: chat.runtime, text: task })
@@ -3146,7 +3206,7 @@ function Hopscotch({ onHop, now }) {
                   className: cn('office-hop', lit.has(String(n)) && 'is-lit'),
                   'data-hop': String(n),
                   'aria-label': `Hopscotch square ${n}`,
-                  title: 'Tap to send an idle bot down the hopscotch',
+                  title: tr('bots.hop'),
                   onPointerDown: event => {
                     event.stopPropagation()
                     onHop?.()
@@ -3334,7 +3394,7 @@ function Ambience({ backdrop, tally, sky, roster, trophies }) {
 
 function HintBubble({ roster, stage, onClose, selectedName }) {
   const target = roster.find(row => row.name === selectedName) || roster[0]
-  const first = target ? botLook(target).title : 'a bot'
+  const first = target ? botLook(target).title : tr('bots.some')
   const copy = stage === 'task'
     ? [jsx('b', { children: `Give ${first} something small.` }, 'b'), ' Type it in the bar below and press Send. Watch the desk.']
     : [jsx('b', { children: `${first} is back. Try petting them.` }, 'b'), ' Hover to startle, tap to pet, hold to send to sleep, drag to move. Then tap a hop square or press chairs.']
@@ -3524,7 +3584,7 @@ function BotPicker({ roster, bot, look }) {
             className: 'office-pick-btn',
             'aria-haspopup': 'listbox',
             'aria-expanded': open,
-            'aria-label': 'Pick a bot',
+            'aria-label': tr('bots.pick'),
             onClick: () => setOpen(on => !on),
             children: look.title
           }),
@@ -4053,7 +4113,7 @@ function OfficeLife({ roster, jobs, activeProfile, turnBusy, roomRef }) {
     incident ? jsxs('div', { className: 'office-incident-caption', role: 'status', children: [jsx('strong', { children: OFFICE_INCIDENTS[incident.kind].title }), jsx('span', { children: incidentLine(incident) }), action('End scene', () => endOfficeIncident(now))] }) : null,
     panel ? jsxs('div', { className: 'office-life-panel', onKeyDown: e => { if (e.key === 'Escape') { setPanel(null); $officeArrange.set(false) } }, children: [
       action('Close', () => { setPanel(null); $officeArrange.set(false) }, { className: 'office-panel-close' }),
-      panel === 'toys' ? jsxs(Fragment, { children: [jsx('h2', { children: 'For research purposes.' }), jsx('p', { children: 'Short office scenes. Busy bots keep working.' }), jsx('div', { className: 'office-toy-list', children: Object.entries({ mouse: 'Release wind-up mouse', ice: 'Ice the carpet', ball: 'Drop beach ball', lunch: 'Ring lunch bell', gravity: 'Switch off gravity', printer: 'Provoke printer', delivery: 'Order enormous plant', ufo: 'Invite tiny UFO', boss: 'Call the boss' }).map(([id, label]) => action(label, () => { if (beginOfficeIncident(id, roster, jobs, activeProfile, turnBusy, roomRef.current)) setPanel(null) }, { disabled: Boolean(incident) })) })] }) : null,
+      panel === 'toys' ? jsxs(Fragment, { children: [jsx('h2', { children: 'For research purposes.' }), jsx('p', { children: tr('bots.scenes') }), jsx('div', { className: 'office-toy-list', children: Object.entries({ mouse: 'Release wind-up mouse', ice: 'Ice the carpet', ball: 'Drop beach ball', lunch: 'Ring lunch bell', gravity: 'Switch off gravity', printer: 'Provoke printer', delivery: 'Order enormous plant', ufo: 'Invite tiny UFO', boss: 'Call the boss' }).map(([id, label]) => action(label, () => { if (beginOfficeIncident(id, roster, jobs, activeProfile, turnBusy, roomRef.current)) setPanel(null) }, { disabled: Boolean(incident) })) })] }) : null,
       panel === 'furnish' ? jsxs(Fragment, { children: [jsx('h2', { children: 'Make yourself at home.' }), jsx('p', { children: `${total} completed task${total === 1 ? '' : 's'}. Keepsakes unlock as real work gets delivered.` }), action(arrange ? 'Finish arranging' : 'Arrange furniture', () => { $officeArrange.set(!arrange); if (!arrange) setPanel(null) }, { 'aria-pressed': arrange }), arrange ? jsx('p', { children: 'Drag an object on the carpet, or focus it and use the arrow keys.' }) : null, jsx('div', { className: 'office-furniture-list', children: OFFICE_FURNITURE.map(p => { const visible = life.props[p.id]?.visible ?? p.unlock === 0; return action(`${visible ? 'Put away' : 'Place'} ${p.name}${total < p.unlock && !visible ? ` · ${p.unlock} tasks` : ''}`, () => saveOfficeLife({ ...life, props: { ...life.props, [p.id]: { ...officePropPosition(p.id), visible: !visible } } }), { disabled: !visible && total < p.unlock }) }) })] }) : null,
       panel === 'people' ? jsxs(Fragment, { children: [jsx('h2', { children: 'Every desk has a character.' }), jsx('p', { children: 'Quirks change desk objects, idle habits, reactions, and celebrations.' }), ...roster.map(bot => jsxs('label', { className: 'office-personality-row', children: [jsx('span', { children: botLook(bot).title }), jsxs('select', { value: officeQuirk(bot.name, life).id, onChange: e => saveOfficeLife({ ...life, quirks: { ...life.quirks, [bot.name]: e.target.value } }), children: OFFICE_QUIRKS.map(q => jsx('option', { value: q.id, children: q.name }, q.id)) })] }, bot.name))] }) : null,
       panel === 'paper' ? jsxs('article', { className: 'office-newspaper', children: [jsx('h2', { children: 'The Carpet Chronicle' }), jsx('p', { className: 'office-paper-date', children: new Date(now).toLocaleDateString(undefined, { dateStyle: 'full' }) }), jsx('p', { children: week && week.start === weekStart(new Date(now)) ? weekLine(week) || 'A quiet week on the carpet.' : 'A fresh week on the carpet.' }), story ? jsxs('div', { className: 'office-memory', children: [jsx('strong', { children: story.scene ? OFFICE_INCIDENTS[story.scene].title : 'From the office records' }), jsx('p', { children: story.text }), jsx('div', { className: 'office-memory-scene', 'aria-label': 'Saved furniture arrangement', children: (story.snapshot || []).map(p => jsx('span', { style: { position: 'absolute', left: `${p.x}%`, top: `${(p.y - 45) * 1.5}%` }, children: jsx(PropArt, { id: p.id }) }, p.id)) }), jsx('p', { children: story.cast.length ? `Present: ${story.cast.join(', ')}` : 'An office-wide incident.' }), action('Close memory', () => setStory(null))] }) : null, life.stories.length ? jsx('ol', { children: [...life.stories].reverse().map((s, i) => jsx('li', { children: jsxs('button', { type: 'button', onClick: () => setStory(s), children: [jsx('time', { dateTime: new Date(s.at).toISOString(), children: new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }), ' ', s.text] }) }, `${s.at}-${i}`)) }) : jsx('p', { children: 'No headlines yet. Finish a task or open the toy drawer to give the editor something to print.' })] }) : null
@@ -4062,6 +4122,7 @@ function OfficeLife({ roster, jobs, activeProfile, turnBusy, roomRef }) {
 }
 
 function OfficeFloor() {
+  useTr() // re-render when the shell or locale switches
   const { data, error, isLoading, refetch } = useRoster()
   const turnBusy = useTurnBusy()
   const activeProfile = (useValue(focusedProfileState) || 'default').trim() || 'default'
@@ -4318,12 +4379,12 @@ function OfficeFloor() {
             : error
               ? jsxs('div', {
                   className: 'office-empty',
-                  children: ['Could not load bots. ', jsx('button', { type: 'button', className: 'office-retry', onClick: () => void refetch(), children: 'Try again' })]
+                  children: [tr('bots.loadFailed'), jsx('button', { type: 'button', className: 'office-retry', onClick: () => void refetch(), children: 'Try again' })]
                 })
               : roster.length === 0
                 ? jsx('div', {
                     className: 'office-empty',
-                    children: 'No bots yet. Create one in Bot Mode, then come back.'
+                    children: tr('bots.none')
                   })
                 : jsxs(Fragment, {
                     children: [
@@ -4380,6 +4441,7 @@ function OfficeFloor() {
 }
 
 function OfficeChip() {
+  useTr() // re-render when the shell or locale switches
   const { data } = useRoster()
   const turnBusy = useTurnBusy()
   const activeProfile = (useValue(focusedProfileState) || 'default').trim() || 'default'
@@ -4390,7 +4452,7 @@ function OfficeChip() {
   )
 
   return jsx(Tip, {
-    label: thinking ? 'A bot is thinking on the office floor' : 'Open the office',
+    label: thinking ? tr('bots.thinking') : 'Open the office',
     children: jsx('button', {
       type: 'button',
       className: cn('px-1.5 text-[0.6875rem] text-(--ui-text-tertiary)', thinking && 'text-foreground'),
@@ -4488,7 +4550,7 @@ function injectOfficeCss() {
 .office-task-input:focus { outline:1px solid var(--ui-accent); }
 .office-task-input:disabled { opacity:.7; }
 .office-task-input.is-failed { border-color:color-mix(in srgb, #c9302c 60%, var(--ui-stroke-secondary)); }
-@media (max-width: 600px) {
+@container (max-width: 600px) {
   .office-header { align-items:flex-start; flex-wrap:wrap; padding:12px 12px 8px; }
   .office-head-right { width:100%; min-width:0; flex-wrap:wrap; gap:7px; }
   .office-tools { flex-wrap:wrap; }
@@ -4498,7 +4560,7 @@ function injectOfficeCss() {
   .office-task-input { flex:1 1 0; min-width:0; }
   .office-task-send, .office-task-recover { flex:0 0 auto; }
 }
-@media (max-width: 360px) {
+@container (max-width: 360px) {
   .office-title { font-size:18px; }
   .office-taskbar { gap:6px; }
   .office-task-input { flex-basis:100%; }
@@ -4690,7 +4752,7 @@ ${Object.entries(OFFICE_SKINS).map(([name, skin]) => skinCss(name, skin)).join('
   .office-pupil, .office-lid { transition: none; }
 }
 /* A warm miniature office. Controls stay on the desk rail; toys live on carpet. */
-.office-root { --office-ink:#302d28; --office-paper:#faf5e9; --office-rust:#994830; --office-radius:7px; --office-card-shadow:0 2px 6px #241d2029; background:Canvas; color:CanvasText; }
+.office-root { --office-ink:#302d28; --office-paper:#faf5e9; --office-rust:#994830; --office-radius:7px; --office-card-shadow:0 2px 6px #241d2029; background:var(--ui-chat-surface-background, Canvas); color:CanvasText; container-type:inline-size; }
 .office-header { padding:18px 22px 14px; align-items:center; flex-wrap:wrap; }
 .office-title { font-size:24px; font-weight:750; letter-spacing:-.035em; }
 .office-head-right { flex-wrap:wrap; gap:10px; }
@@ -4750,7 +4812,7 @@ ${Object.entries(OFFICE_SKINS).map(([name, skin]) => skinCss(name, skin)).join('
 .office-life-button:disabled { opacity:.5; cursor:default; }
 .office-chaos { display:flex; gap:6px; align-items:center; font-size:11px; }
 .office-life select { background:Canvas; color:CanvasText; border:1px solid var(--ui-stroke-secondary,#c7bca9); border-radius:4px; padding:5px; font:inherit; }
-.office-life-panel { position:absolute; bottom:100%; right:18px; width:min(440px,calc(100vw - 60px)); max-height:min(420px,60vh); overflow:auto; padding:22px; background:Canvas; color:CanvasText; border:1px solid var(--ui-stroke-secondary,#c7bca9); border-radius:9px; box-shadow:0 12px 32px #15101140; }
+.office-life-panel { position:absolute; bottom:100%; right:18px; width:min(440px,calc(100cqw - 60px)); max-height:min(420px,60vh); overflow:auto; padding:22px; background:Canvas; color:CanvasText; border:1px solid var(--ui-stroke-secondary,#c7bca9); border-radius:9px; box-shadow:0 12px 32px #15101140; }
 .office-life-panel h2 { margin:0 45px 8px 0; font-size:19px; line-height:1.2; letter-spacing:-.025em; }
 .office-life-panel p { margin:8px 0 16px; font-size:12px; line-height:1.6; }
 .office-panel-close { float:right; font-size:11px; }
@@ -4850,7 +4912,7 @@ ${Object.entries(OFFICE_SKINS).map(([name, skin]) => skinCss(name, skin)).join('
 @keyframes office-plant-arrives { from { transform:scale(.4); } to { transform:scale(1.5) translateY(-20px); } }
 @keyframes office-zero-g { to { transform:translateY(-28px) rotate(12deg); } }
 @keyframes office-skate { to { transform:translateX(25px) rotate(-15deg); } }
-@media (max-width:700px) { .office-header { padding:12px; gap:8px; } .office-room { margin:0 8px; } .office-title { font-size:20px; } .office-life-caption { display:none; } .office-life-toolbar { padding:8px 12px; } .office-chaos { width:100%; } .office-life-panel { right:8px; padding:16px; width:calc(100vw - 52px); } .office-recap { display:none; } }
+@container (max-width:700px) { .office-header { padding:12px; gap:8px; } .office-room { margin:0 8px; } .office-title { font-size:20px; } .office-life-caption { display:none; } .office-life-toolbar { padding:8px 12px; } .office-chaos { width:100%; } .office-life-panel { right:8px; padding:16px; width:calc(100cqw - 52px); } .office-recap { display:none; } }
 @media (prefers-reduced-motion:reduce) { .office-life-scene *, .office-keepsakes *, .office-memory-scene *, .office-room[data-incident] .office-face, .office-room[data-incident] .office-eom, .quirk-champion.is-cheers .office-face { animation:none !important; transition:none !important; } }
 `
   let style = document.getElementById('hermes-office-css')
@@ -4869,6 +4931,15 @@ const plugin = {
   name: 'Office',
   register(ctx) {
     pluginCtx = ctx
+    i18n = ctx.i18n && typeof ctx.i18n.register === 'function' && typeof ctx.i18n.t === 'function' ? ctx.i18n : null
+    if (i18n) {
+      try {
+        const dispose = i18n.register({ en: EN }, { redesign: REDESIGN })
+        if (typeof dispose === 'function') ctx.onDispose?.(dispose)
+      } catch {
+        i18n = null
+      }
+    }
     injectOfficeCss()
 
     try {
@@ -4919,6 +4990,7 @@ const plugin = {
         jobPollers.clear()
         stopMusicalChairs()
         pluginCtx = null
+        i18n = null
       })
     } catch {
       /* older shell */
@@ -4943,7 +5015,7 @@ const plugin = {
       data: {
         id: `${ID}.open`,
         label: 'Open office floor',
-        keywords: ['bots', 'desk', 'floor', 'office', 'bar', 'hopscotch'],
+        keywords: ['bots', 'agents', 'desk', 'floor', 'office', 'bar', 'hopscotch'],
         run: () => host.navigate('/office')
       }
     })

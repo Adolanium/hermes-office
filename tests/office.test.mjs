@@ -547,8 +547,10 @@ test('keyboard, drag, responsive, recovery, and reduced-motion contracts are har
   assert.ok((source.match(/addEventListener\('pointercancel'/g) || []).length >= 2)
   assert.ok((source.match(/removeEventListener\('pointercancel'/g) || []).length >= 2)
   assert.match(source, /addEventListener\('blur', cancel\)/)
-  assert.match(source, /@media \(max-width: 600px\)/)
-  assert.match(source, /@media \(max-width: 360px\)/)
+  // The page's own width, not the window's: the redesign's rail and side panes take room too.
+  assert.match(source, /\.office-root \{[^}]*container-type:inline-size/)
+  assert.match(source, /@container \(max-width: 600px\)/)
+  assert.match(source, /@container \(max-width: 360px\)/)
   assert.match(source, /pluginCtx\?\.os\?\.writeClipboard/)
   assert.match(source, /children: 'dismiss'/)
   const rm = source.slice(source.indexOf('@media (prefers-reduced-motion: reduce)'))
