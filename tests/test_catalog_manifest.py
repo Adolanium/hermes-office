@@ -43,6 +43,8 @@ class CatalogManifest(unittest.TestCase):
         self.assertEqual(manifest["description"], self.config["description"])
         self.assertEqual(manifest["manifest_version"], 1)
         self.assertEqual(manifest["kind"], "standalone")
+        # Same SemVer floor the catalog entry declares.
+        self.assertEqual(manifest.get("requires_hermes"), self.config.get("requires_hermes"))
         for key in ("provides_tools", "provides_hooks", "provides_middleware", "requires_env"):
             self.assertEqual(manifest[key], [])
 
