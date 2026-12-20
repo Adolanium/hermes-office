@@ -18,7 +18,7 @@ function loadHelpers() {
 
   const context = {}
   vm.runInNewContext(
-    `${source.slice(start, end)}\nconst DRAG_PX = 8;\nconst BOT_CHAT_TITLE = 'Bot Chat';\nconst JOBS_SCHEMA_VERSION = 1;\nconst JOB_STATES = { SUBMITTING: 'submitting', RUNNING: 'running', COMPLETED: 'completed', FAILED: 'failed', UNKNOWN: 'unknown' };\nconst TASK_PROMPT_MAX = 4000;\n${source.slice(moodStart, previewEnd)}\nglobalThis.__h = { displayName, deskMood, previewLine, faceMood, movedEnough, near, isNightHour, stickyText, clockLabel, clockHands, nextClockKind, pickBotChatRow, roamMs, easeInOut, resolvePicked, backdropNames, nextBackdrop, idleBotNames, chairCountForGame, pickFreeStool, nextBarStand, placeChairs, assignChairs, beginWalk, advanceWalk, walkHop, freshPizza, claimPizza, gameRing, ringPoint, hopCourse, hopSquash, walkEase, nameHash, typedText, skyState, isBored, weekStart, weekBump, weekLine, completionToken, taskTransition, normalizeJobs, jobIsActive, jobAllowsSubmission, pickBotRoute, headerLine, quietStatus, monthStart, monthBump, monthLeader };`,
+    `${source.slice(start, end)}\nconst DRAG_PX = 8;\nconst BOT_CHAT_TITLE = 'Bot Chat';\nconst JOBS_SCHEMA_VERSION = 1;\nconst JOB_STATES = { SUBMITTING: 'submitting', RUNNING: 'running', COMPLETED: 'completed', FAILED: 'failed', UNKNOWN: 'unknown' };\nconst TASK_PROMPT_MAX = 4000;\n${source.slice(moodStart, previewEnd)}\nglobalThis.__h = { displayName, deskMood, previewLine, faceMood, movedEnough, near, isNightHour, stickyText, clockLabel, clockHands, nextClockKind, pickBotChatRow, roamMs, easeInOut, resolvePicked, backdropNames, nextBackdrop, idleBotNames, chairCountForGame, pickFreeStool, nextBarStand, placeChairs, assignChairs, beginWalk, advanceWalk, walkHop, freshPizza, claimPizza, gameRing, ringPoint, hopCourse, hopSquash, walkEase, nameHash, typedText, skyState, isBored, weekStart, weekBump, weekLine, completionToken, taskTransition, normalizeJobs, pendingOfficeRequest, answeredOfficeTask, jobIsActive, jobAllowsSubmission, pickBotRoute, headerLine, quietStatus, monthStart, monthBump, monthLeader };`,
     context
   )
 
@@ -140,14 +140,10 @@ test('plugin id matches the folder contract', () => {
   assert.match(source, /path: '\/office'/)
 })
 
-test('floor markup has a bar, hopscotch, and flat room skins', () => {
-  assert.match(source, /className: 'office-bar'/)
-  assert.match(source, /data-stool/)
-  assert.match(source, /data-hop/)
-  assert.match(source, /startWalkToBar/)
-  assert.match(source, /startHopscotch/)
-  assert.match(source, /startMusicalChairs/)
-  assert.match(source, /goBar: true/)
+test('floor keeps bot and task controls without extra menus or games', () => {
+  assert.doesNotMatch(source, /Office newspaper|Furnish|Toy drawer|Office settings|startMusicalChairs|startHopscotch|beginOfficeIncident/)
+  assert.match(source, /jsx\(TaskBar,/)
+  assert.match(source, /children: 'back to desk'/)
   assert.match(source, /className: 'office-wall'/)
   assert.doesNotMatch(source, /office-backdrop/)
   assert.doesNotMatch(source, /data:image\/jpeg;base64,/)
@@ -242,14 +238,10 @@ test('first bot to the pizza counter gets the slice, the rest get nothing', () =
   assert.equal(claimPizza(null, 'solo', 10).won, true)
 })
 
-test('pizza wiring: rounds start on tasks, claims happen at the carpet office counter', () => {
+test('task completions leave a result at the desk without starting activities', () => {
   assert.match(source, /function startRound\(name, roundToken = null\)/)
-  assert.match(source, /\$pizza\.set\(freshPizza\(Date\.now\(\)\)\)/)
-  assert.doesNotMatch(source, /\$backdrop\.get\(\) === 'pizza'/)
-  assert.match(source, /claimPizza\(\$pizza\.get\(\), name, now\)/)
-  assert.match(source, /children: 'Pizza break'/)
-  assert.match(source, /if \(pizza\) \{\s*return 'pizza!'/)
-  assert.match(source, /if \(noPizza\) \{\s*return 'no pizza'/)
+  assert.match(source, /leaveNote\(name, now\)/)
+  assert.doesNotMatch(source, /goBar: true|startWalkToBar|rememberOffice|tickOfficeLife/)
 })
 
 test('idleBotNames leaves thinking bots at their desks', () => {
@@ -544,8 +536,8 @@ test('desk task state is passed as a prop instead of reading an undefined jobs v
 
 test('keyboard, drag, responsive, recovery, and reduced-motion contracts are hardened', () => {
   assert.match(source, /event\.defaultPrevented \|\| event\.repeat \|\| interactive/)
-  assert.ok((source.match(/addEventListener\('pointercancel'/g) || []).length >= 2)
-  assert.ok((source.match(/removeEventListener\('pointercancel'/g) || []).length >= 2)
+  assert.match(source, /addEventListener\('pointercancel', cancel\)/)
+  assert.match(source, /removeEventListener\('pointercancel', cancel\)/)
   assert.match(source, /addEventListener\('blur', cancel\)/)
   // The page's own width, not the window's: the redesign's rail and side panes take room too.
   assert.match(source, /\.office-root \{[^}]*container-type:inline-size/)
@@ -645,4 +637,37 @@ test('face css: idle gaze, double blink, think turn, geometry morph, reduced mot
 
 test('person: sad face when left out of chairs or pizza, only while idle', () => {
   assert.match(source, /sad: Boolean\(noPizza \|\| leftover\) && \(face === 'idle' \|\| face === 'stretch'\)/)
+})
+
+test('an owner snapshot restores a pending question without copying its contents', () => {
+  const { pendingOfficeRequest } = loadHelpers()
+  const state = { session_id:'current', open_requests:[
+    { id:'elsewhere', method:'clarify', params:{session_id:'other'} },
+    { id:'device', method:'device.camera' },
+    { id:'here', method:'clarify', params:{session_id:'current', questions:['Choose?']} }
+  ] }
+  const request = pendingOfficeRequest(state)
+  assert.equal(request.type,'clarify.request')
+  assert.deepEqual({...request.payload}, {request_id:'here'})
+  state.open_requests.pop()
+  assert.equal(pendingOfficeRequest(state),null)
+})
+
+test('statusless Desktop snapshots need a matching new final answer before delivery', () => {
+  const { answeredOfficeTask, normalizeJobs } = loadHelpers()
+  const job = {id:'1', profile:'atlas', storedSessionId:'stored', beforeCount:4, state:'running', prompt:'Write a post'}
+  const state = {message_count:6,running:false,open_requests:[],pending:[]}
+  const prompt = {role:'user',text:job.prompt}
+  const answer = {role:'assistant',text:'Ready.'}
+  const page = {session_id:'stored',rows:[prompt,answer]}
+  const restored = normalizeJobs({version:1,records:{atlas:job}}).atlas
+  assert.equal(answeredOfficeTask(restored,state,page),true)
+  assert.equal(answeredOfficeTask({...job,beforeCount:null},state,page),false)
+  assert.equal(answeredOfficeTask(job,state,{...page,session_id:'other'}),false)
+  for (const blocked of [{message_count:4},{running:true},{status:'error'},{open_requests:[{}]},{pending:[{}]},{hydrating:true}]) {
+    assert.equal(answeredOfficeTask(job,{...state,...blocked},page),false)
+  }
+  for (const rows of [[prompt],[prompt,{...answer,text:''}],[prompt,{...answer,tool_calls:[{}]}],[prompt,answer,{role:'user',text:'Another task'},answer]]) {
+    assert.equal(answeredOfficeTask(job,state,{...page,rows}),false)
+  }
 })

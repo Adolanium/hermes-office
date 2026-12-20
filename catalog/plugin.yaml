@@ -1,6 +1,6 @@
 name: "hermes-office"
-version: "0.1.1"
-description: "View and manage Bot Mode agents in a shared office in Hermes Desktop."
+version: "0.2.0"
+description: "Give Hermes agents a shared 3D office, assign tasks and open results at their desks."
 author: "Adolanium"
 manifest_version: 1
 kind: "standalone"
