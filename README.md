@@ -48,6 +48,14 @@ Tap an agent to pet them, hold to let them sleep, or drag an idle agent around t
 
 With focus on the office floor, use the **arrow keys** to move the selected idle agent. Hold **Shift** for a larger step. Press **P** to pet them or **Enter** to open their chat.
 
+## Data and permissions
+
+Office uses the Desktop SDK to read agent profiles, avatars and chat previews. When you send a task, it opens or creates the selected agent’s chat and submits your prompt through your configured Hermes connection. It listens for session events and can read the transcript to confirm completion. You handle approval requests in chat.
+
+Desktop plugin storage keeps the office layout and per-agent task records, including prompt text, session IDs and status. Office writes a prompt to your clipboard only when you select **copy task**.
+
+The 3D models and renderer ship with the plugin. An avatar set to a remote image URL may load from that host. Office uses no separate AI service and collects no telemetry. It does not request credentials, run shell commands, start a background service or update itself.
+
 ## Compatibility
 
 Office uses your existing agent profiles, colors and chat history. It reads saved personalities and furniture placements without overwriting them. The room adapts to the size of your team and scrolls in smaller windows.
