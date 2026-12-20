@@ -201,6 +201,18 @@ async function responsive() {
     await checkFocusedOffice(p)
     const plates = p.locator('.office-plate')
     assert.equal(await plates.count(), count)
+    if (width === 450) {
+      // The selected agent is at the top. Browsing the last desk must
+      // survive subsequent renders, even before the user clicks it.
+      const scroll = await p.locator('.office-room').evaluate(async room => {
+        room.scrollTop = room.scrollHeight
+        const before = room.scrollTop
+        for (let i = 0; i < 5; ++i) await new Promise(resolve => requestAnimationFrame(resolve))
+        return { before, after: room.scrollTop }
+      })
+      assert.ok(scroll.before > 0)
+      assert.equal(scroll.after, scroll.before, 'manual scroll should stay at the last desk')
+    }
     await plates.last().scrollIntoViewIfNeeded()
     await plates.last().click()
     const rects = await plates.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()))

@@ -106,10 +106,15 @@ export function mount(room, snapshot, onLayout) {
     const previous=layout
     layout=next
     art.clockNight=state.night
-    root.classList.add('is-3d')
+    // The theme observer watches this class list. Re-adding the same class
+    // would schedule another layout and reset manual scrolling every frame.
+    if (!root.classList.contains('is-3d')) root.classList.add('is-3d')
     canvas.hidden=false
     placeControls(room,layout)
-    if (!previous || layout.scale!==previous.scale || layout.top!==previous.top || layout.left!==previous.left || layout.width!==previous.width) onLayout(previous,layout)
+    if (!previous || layout.scale!==previous.scale || layout.top!==previous.top || layout.left!==previous.left || layout.width!==previous.width || layout.depth!==previous.depth) {
+      onLayout(previous,layout)
+      previousSelected=null
+    }
     art.plates=Array.from(room.querySelectorAll('.office-plate'))
     const dpr=Math.min(2,Math.max(1.25,window.devicePixelRatio||1),Math.sqrt(3000000/(w*h)))
     renderer.setDrawingBufferSize(w,h,dpr)
@@ -119,7 +124,6 @@ export function mount(room, snapshot, onLayout) {
     camera.bottom=-h/layout.scale
     camera.updateProjectionMatrix()
     dirty=false
-    previousSelected=null
     return true
   }
   function draw(ms) {
