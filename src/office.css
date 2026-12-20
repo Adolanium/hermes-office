@@ -1,0 +1,122 @@
+.office-root {
+  --ink:#102442; --sub:#506079; --paper:#fcfcfe; --line:#c4ccda; --ocean:#086b70;
+  font-family:system-ui,sans-serif; isolation:isolate;
+}
+.office-root.office-dusk, .dark .office-root {
+  --ink:#e6eef6; --sub:#bdcada; --paper:#202d3f; --line:#546579; --ocean:#137b82;
+}
+.office-root.is-3d {
+  background-color:#c4d5e4;
+  background-image:repeating-linear-gradient(36deg,#ffffff24 0 1px,transparent 1px 39px),repeating-linear-gradient(-36deg,#ffffff24 0 1px,transparent 1px 39px);
+}
+.office-root.is-3d.office-dusk {background-color:#202f44;background-image:repeating-linear-gradient(36deg,#ffffff09 0 1px,transparent 1px 39px),repeating-linear-gradient(-36deg,#ffffff09 0 1px,transparent 1px 39px)}
+.office-root .office-header {height:clamp(50px,4.35cqw,70px);box-sizing:border-box;padding:0 3cqw;background:var(--paper);border-radius:0 0 22px 22px;color:var(--ink);flex:none;box-shadow:0 5px 22px #2138590c;justify-content:flex-start;flex-wrap:nowrap}
+.office-root .office-header>div:first-child {display:flex;align-items:center;gap:2cqw}
+.office-root .office-title {font:800 clamp(22px,2.52cqw,40px)/1 system-ui;color:var(--ink);letter-spacing:-.028em;margin:0}
+.office-root .office-roster {font-size:clamp(13px,1.55cqw,25px);font-weight:500;color:var(--sub);white-space:nowrap}
+.office-root .office-roster:before {content:"";display:inline-block;width:.64em;height:.64em;margin-right:.5em;background:#15cdbb;border-radius:50%;vertical-align:.05em}
+.office-root .office-head-right {margin-left:auto;max-width:60cqw;flex-wrap:nowrap}
+.office-root .office-count:not(.is-link),.office-root .office-recap {display:none}
+.office-root .office-count.is-link,.office-root .office-news {color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28cqw}
+.office-root .office-taskbar {position:relative;z-index:16;margin:0 1.3cqw 1.45cqw;background:var(--paper);box-shadow:0 6px 16px #1d416222;border:0;border-radius:clamp(17px,1.9cqw,30px);padding:.68cqw 1.18cqw .68cqw 2.1cqw;gap:.95cqw}
+.office-root .office-task-who {flex:0 0 auto;gap:1cqw;color:var(--ink);font:700 clamp(14px,1.55cqw,25px) system-ui}
+.office-root .office-avatar {width:clamp(34px,3.6cqw,58px);height:clamp(34px,3.6cqw,58px);padding:0;border:0;border-radius:50%;background:transparent;cursor:zoom-in}
+.office-root .office-avatar img {display:block;width:100%;height:100%;object-fit:contain}
+.office-root .office-avatar:is(:hover,:focus-visible) {outline:2px solid #10afa6;outline-offset:2px}
+.office-root .office-studio {position:fixed;inset:0;margin:auto;width:min(480px,92vw,calc(76dvh - 64px));height:fit-content;padding:0;border:1px solid #d5fbf630;border-radius:24px;background:radial-gradient(ellipse at 46% 39%,#336068,#14383e 62%,#0b242c);color:#fffaf1;box-shadow:0 20px 70px #01162166;text-align:center;font:14px/1.4 system-ui;overflow:hidden}
+.office-root .office-studio::backdrop {background:#021924aa;backdrop-filter:blur(5px)}
+.office-root .office-studio > div {padding-bottom:18px}
+.office-root .office-studio :is(canvas,img) {display:block;width:100%;height:auto;aspect-ratio:4 / 5;box-sizing:border-box}
+.office-root .office-studio img {padding:12%;object-fit:contain}
+.office-root .office-studio canvas {touch-action:none;cursor:grab}
+.office-root .office-studio canvas:active {cursor:grabbing}
+.office-root .office-studio strong {display:block;overflow:hidden;text-overflow:ellipsis;padding:0 18px;font-size:20px}
+.office-root .office-studio span {display:block;color:#b9d6d7;font-size:13px;white-space:normal}
+.office-root .office-studio-close {position:absolute;inset-block-start:12px;inset-inline-end:12px;width:36px;height:36px;border:1px solid #ffffff36;background:#07232e66;border-radius:50%;color:inherit;font:24px/1 system-ui;cursor:pointer}
+.office-root .office-studio-close:hover {background:#35656d}
+.office-root .office-studio :focus-visible {outline:2px solid #74e7da;outline-offset:-3px;border-radius:20px}
+.office-root .office-pick {border-right:2px solid var(--line);padding-right:1.55cqw;margin-right:.9cqw}
+.office-root .office-pick-btn {display:block;color:var(--ink);font:inherit;max-width:14cqw;white-space:nowrap}
+.office-root .office-pick-btn:after {content:'';display:inline-block;vertical-align:.19em;transform:rotate(45deg);width:.36em;height:.36em;border:solid var(--sub);border-width:0 .14em .14em 0;margin:0 .35em 0 .9em}
+.office-root .office-task-input,.office-root .office-task-send {box-sizing:border-box;height:clamp(38px,3.2cqw,52px);border-radius:clamp(10px,1cqw,17px);font:400 clamp(14px,1.35cqw,22px) system-ui;padding:0 1.4cqw}
+.office-root .office-task-input {background:transparent;color:var(--ink);border:2px solid var(--line)}
+.office-root .office-task-input::placeholder {color:var(--sub);opacity:.88}
+.office-root .office-task-send {background:var(--ocean);font-weight:600;color:white;min-width:8cqw;opacity:1}
+.office-root .office-task-send:hover:enabled {background:#095057}
+.office-root.is-3d .office-stage-wrap {position:relative;padding:0;overflow:hidden}
+.office-root .office-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 13px 13px #1b263845)}
+.office-root.is-3d .office-room {margin:0;width:100%;height:100%;flex:1;min-height:0;max-height:none;background:none!important;border:0;box-shadow:none;border-radius:0;direction:ltr}
+.office-root.is-3d .office-floor {width:var(--sw);height:var(--sh);padding:0;min-height:0;min-width:0;display:block}
+.office-root.is-3d :is(.office-grid,.office-work) {display:contents}
+.office-root.is-3d :is(.office-wall,.office-noticeboard,.office-plant,.office-window,.office-cooler,.office-desk-top,.office-lamp,.office-keepsakes,.office-stage:before,.office-person.is-waiting:after,.office-person>.office-slice,.office-ground) {display:none}
+.office-root.is-3d :is(.office-door,.office-monitor,.office-desk-chair,.office-person>.office-face,.office-memo>.office-object) {opacity:0}
+.office-root.is-3d .office-door {position:absolute;left:var(--ox)!important;top:var(--oy)!important;transform:translate(-50%,-50%)}
+.office-root.is-3d .office-desk {position:absolute;left:var(--ox);top:var(--oy);display:block;padding:0;width:0;height:0;z-index:5}
+.office-root.is-3d .office-stage {position:absolute;width:42px;height:42px;min-height:0;left:-21px;top:-21px}
+.office-root.is-3d .office-stage:before {display:none}
+.office-root.is-3d .office-seat {position:absolute;inset:0;margin:0}
+.office-root.is-3d .office-person {animation:none}
+.office-root.is-3d .office-person:before {content:'';position:absolute;inset:-5px -7px -28px}
+.office-root.is-3d .office-stage .office-person {top:0}
+.office-root.is-3d .office-monitor {position:absolute;left:calc(80 * var(--unit));top:5px}
+.office-root.is-3d .office-memo {top:calc(45 * var(--unit));left:calc(98 * var(--unit));width:46px;height:44px}
+.office-root.is-3d .office-desk .office-plate {position:absolute;left:calc(43 * var(--unit));top:calc(-64 * var(--unit));transform:translate(-50%,-50%);background:var(--paper);border:0;border-radius:999px;box-shadow:0 3px 8px #20283844;width:max-content;min-width:clamp(55px,4.5cqw,76px);max-width:calc(230 * var(--unit));padding:4px 14px;outline:none}
+.office-root.is-3d .office-name {font:600 clamp(13px,1.02cqw,17px)/1.22 system-ui;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.office-root.is-3d .office-name img {vertical-align:middle;border-radius:50%;margin-right:4px}
+.office-root.is-3d .office-plate:after {content:'';position:absolute;left:50%;bottom:-4px;border:5px solid transparent;border-bottom:0;border-top-color:var(--paper);margin-left:-5px}
+.office-root.is-3d .is-picked .office-plate:before {content:'';position:absolute;left:50%;top:-32px;width:14px;height:14px;border:solid #04e1cd;border-width:0 7px 7px 0;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.office-root.is-3d .office-plate:is(:hover,:focus-visible) {outline:3px solid #06bfb3}
+.office-root.is-3d .office-handle,.office-root.is-3d .office-person:not(:hover,:focus-visible) .office-status {display:none}
+.office-root.is-3d .office-plate:is(:hover,:focus-visible) .office-handle {display:block}
+.office-root.is-3d .office-desk :is(.office-home,.office-input-request,.office-say) {position:absolute;top:calc(118 * var(--unit));left:calc(40 * var(--unit));transform:translateX(-50%);white-space:nowrap;font-size:11px;z-index:8}
+.office-root.is-3d .office-desk .office-input-request {top:calc(-64 * var(--unit) - 37px);padding:3px 6px;width:max-content;max-width:190px}
+/* Anchor the return action in the vacant seat, clear of the next row. */
+.office-root.is-3d .office-desk.has-wander .office-return {left:0;top:calc(28 * var(--unit));padding:5px 9px}
+.office-root.is-3d .office-desk.has-wander.is-picked .office-home.office-return {opacity:1;pointer-events:auto;background:var(--paper);color:var(--ink);box-shadow:0 2px 6px #15293c22}
+.office-root.is-3d .office-desk .office-say {top:calc(56 * var(--unit));width:145px;white-space:normal}
+.office-root.is-3d .office-desk:not(:hover,:focus-within) :is(.office-home,.office-say) {opacity:0}
+.office-root.is-3d .office-hint {max-width:min(270px,36cqw);top:auto;left:18px;bottom:10px}
+.office-root.is-3d .office-eom {left:var(--portrait-x);right:auto;top:9%;transform:translateX(-50%);animation:none}
+.office-root.is-3d .office-eom:not(:hover) {opacity:0}
+.office-root.is-3d .office-tally {left:5%;opacity:0}
+@container (max-width: 900px) {
+  .office-root .office-head-right {max-width:38cqw;gap:4px}
+  .office-root .office-head-right button {max-width:35cqw;background:var(--paper);font-size:12px}
+  .office-root.is-3d .office-head-right .office-count.is-link {max-width:35cqw;font-size:12px}
+  .office-root .office-taskbar {padding:7px;gap:6px}
+  .office-root .office-task-send {min-width:56px}
+}
+@container (max-width: 500px) {
+  .office-root .office-roster {font-size:11px}
+  .office-root .office-task-who {gap:2px}
+  .office-root .office-pick-btn {max-width:18cqw}
+  .office-root .office-pick-btn:after {display:none}
+}
+.office-root .office-task-input:focus {outline:none;border-color:#0b938f}
+.office-root.is-3d .office-count.is-link {color:var(--sub);font-size:13px}
+.office-root.is-3d .office-desk .office-input-request {background:var(--paper);border-radius:14px;border:0;box-shadow:0 3px 8px #15293c22;color:var(--ink)}
+.office-root.is-3d .office-person.is-waiting::after {display:none}
+.office-root .office-eom-avatar {display:none}
+.office-root.is-3d .office-eom {top:var(--portrait-y);transform:translate(-50%,-50%);opacity:1;width:calc(65 * var(--unit));height:calc(75 * var(--unit));padding:calc(4 * var(--unit));box-sizing:border-box;background:#f7e7d5}
+.office-root.is-3d .office-eom:not(:hover) {opacity:1}
+.office-root.is-3d .office-eom-avatar {display:block;width:100%;height:100%;object-fit:contain}
+.office-root.is-3d .office-eom-frame,.office-root.is-3d .office-eom:not(:focus-visible,:hover) :is(.office-eom-plate,.office-eom-name) {display:none}
+.office-root.is-3d .office-eom-plate {white-space:nowrap}
+@container (max-width: 600px) {
+  .office-root .office-header:has(.office-news,.office-count.is-link) {height:78px;padding-bottom:28px}
+  .office-root .office-head-right {position:absolute;top:45px;left:3cqw;max-width:94cqw;z-index:15}
+  .office-root .office-head-right button {max-width:45cqw}
+  .office-root .office-task-input {flex:1 1 0}
+  .office-root .office-taskbar .office-task-recover {font-size:11px}
+}
+.office-root .office-task-recover {color:var(--ink)}
+.office-root .office-task-status {color:var(--sub)}
+.office-root.is-3d .office-desk:not(:hover,:focus-within) :is(.office-home,.office-say) {pointer-events:none}
+.office-root.is-3d .office-desk:focus-within {z-index:9}
+.office-root .office-pick-item {max-width:min(300px,65cqw);overflow-wrap:anywhere;white-space:normal}
+.office-root.is-3d .is-picked:has(.office-input-request) .office-plate:before {left:-20px;top:-4px}
+.office-root.is-3d .office-memo:focus-visible {outline:3px solid #0fc3bd}
+.office-root.is-3d .office-person:focus-visible {outline:3px solid #0fc3bd;border-radius:15px}
+
+.office-root .office-patron {display:none}
+.office-root.is-3d .office-patron {display:block;position:absolute;left:var(--portrait-x);top:var(--portrait-y);width:calc(60 * var(--unit));transform:translate(-50%,-50%);pointer-events:none}
