@@ -1,10 +1,10 @@
 name: "hermes-office"
-version: "0.2.0"
+version: "0.2.1"
 description: "Give Hermes agents a shared 3D office, assign tasks and open results at their desks."
 author: "Adolanium"
 manifest_version: 1
 kind: "standalone"
-requires_hermes: ">=0.21.6"
+requires_hermes: ">=1.1.0"
 provides_tools: []
 provides_hooks: []
 provides_middleware: []
