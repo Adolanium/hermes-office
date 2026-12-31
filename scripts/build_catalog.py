@@ -9,6 +9,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Hermes installs and loads the package through this file. It declares no Agent tools or hooks.
+ENTRY_POINT = '''"""Desktop package. Electron loads desktop/plugin.js."""
+
+from hermes_sdk import Plugin
+
+plugin = Plugin()
+'''
+
 
 def build(check=False):
     config = json.loads((ROOT / "catalog-package.json").read_text())
@@ -47,7 +55,7 @@ def build(check=False):
     # desktop half after the `catalog/` folder instead (#1).
     outputs = {
         "catalog/plugin.yaml": "".join(f"{key}: {json.dumps(value)}\n" for key, value in manifest.items()),
-        "catalog/__init__.py": '"""Desktop package. Electron loads desktop/plugin.js."""\n\n\ndef register(ctx):\n    """No Agent tools or hooks; enable the Desktop component in Capabilities."""\n',
+        "catalog/__init__.py": ENTRY_POINT,
         "catalog/desktop/plugin.js": source,
     }
     for companion in config["companions"]:

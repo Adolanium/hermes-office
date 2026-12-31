@@ -6,7 +6,7 @@ A shared 3D office for your agents in **Hermes Desktop**. Give an agent a task, 
 
 ## Install
 
-Run this on the machine where you use Hermes Desktop. You’ll need Hermes 0.21.6 or later and a current version of Desktop.
+Run this on the machine where you use Hermes Desktop. You’ll need Hermes 1.1.0 or later and a current version of Desktop.
 
 ```sh
 hermes plugins install Adolanium/hermes-office/catalog --enable
